@@ -26,7 +26,7 @@ reading the page.
 One command, with no Go and no Homebrew in the way:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/zovaris/vistan/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/sthbryan/vistan/main/install.sh | sh
 ```
 
 It reads the latest tag, downloads the archive for your platform, checks it against the
@@ -48,13 +48,13 @@ go install github.com/zovaris/vistan/cmd/vistan@latest
 
 That puts `vistan` in `$GOBIN` (`~/go/bin` unless you set it), so keep that on your
 `PATH`. Or take the archive for your platform from
-[Releases](https://github.com/zovaris/vistan/releases), unpack it and move `vistan` into
+[Releases](https://github.com/sthbryan/vistan/releases), unpack it and move `vistan` into
 your `PATH`; every release publishes a `checksums.txt` next to the archives.
 
 From a checkout, for working on Vistan itself:
 
 ```bash
-git clone https://github.com/zovaris/vistan.git
+git clone https://github.com/sthbryan/vistan.git
 cd vistan
 make install
 ```

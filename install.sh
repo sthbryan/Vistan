@@ -1,12 +1,12 @@
 #!/bin/sh
 # Install the latest Vistan release (or the tag you pass) from GitHub.
-#   curl -fsSL https://raw.githubusercontent.com/zovaris/vistan/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/sthbryan/vistan/main/install.sh | sh
 #   sh install.sh v0.1.0
 # VISTAN_BIN_DIR overrides the install directory, which is /usr/local/bin, or
 # ~/.local/bin when that is not writable.
 set -eu
 
-repo=zovaris/vistan
+repo=sthbryan/vistan
 die() {
 	echo "install.sh: $*" >&2
 	exit 1
