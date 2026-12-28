@@ -1280,3 +1280,24 @@ func TestBinaryFromTarGz(t *testing.T) {
 		t.Fatal("expected an error for a missing entry")
 	}
 }
+
+func TestLatestTagFollowsAMovedRepository(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.Handle("/old/releases/latest", http.RedirectHandler("/new/releases/latest", http.StatusMovedPermanently))
+	mux.Handle("/new/releases/latest", http.RedirectHandler("/new/releases/tag/v1.2.3", http.StatusFound))
+	mux.HandleFunc("/new/releases/tag/v1.2.3", func(http.ResponseWriter, *http.Request) {})
+	mux.Handle("/none/releases/latest", http.RedirectHandler("/none/releases", http.StatusFound))
+	mux.HandleFunc("/none/releases", func(http.ResponseWriter, *http.Request) {})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	for _, repo := range []string{"old", "new"} {
+		tag, err := latestTag(server.URL + "/" + repo + "/releases/latest")
+		if err != nil || tag != "v1.2.3" {
+			t.Errorf("%s: got %q, %v", repo, tag, err)
+		}
+	}
+	if tag, err := latestTag(server.URL + "/none/releases/latest"); err == nil {
+		t.Errorf("no releases: got %q, want an error", tag)
+	}
+}

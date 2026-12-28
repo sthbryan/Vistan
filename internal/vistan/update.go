@@ -18,7 +18,7 @@ import (
 )
 
 // releasesURL is the page goreleaser publishes to; /latest redirects to the newest tag.
-const releasesURL = "https://github.com/zovaris/vistan/releases"
+const releasesURL = "https://github.com/sthbryan/vistan/releases"
 
 // runUpdate replaces this binary with the latest release, or reports that there is
 // nothing to do. It never guesses: the archive has to match the release's checksum.
@@ -26,11 +26,11 @@ func runUpdate() int {
 	current := versionString()
 	if current == "dev" {
 		fmt.Fprintln(os.Stderr, "this build has no version; install a release with:")
-		fmt.Fprintln(os.Stderr, "  curl -fsSL https://raw.githubusercontent.com/zovaris/vistan/main/install.sh | sh")
+		fmt.Fprintln(os.Stderr, "  curl -fsSL https://raw.githubusercontent.com/sthbryan/vistan/main/install.sh | sh")
 		return 1
 	}
 
-	tag, err := latestTag()
+	tag, err := latestTag(releasesURL + "/latest")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "could not read the latest release: %v\n", err)
 		return 1
@@ -57,25 +57,21 @@ func runUpdate() int {
 	return 0
 }
 
-// latestTag follows the /latest redirect instead of the API, which needs no token and
-// counts against no rate limit.
-func latestTag() (string, error) {
-	client := &http.Client{
-		Timeout:       30 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}
-	resp, err := client.Get(releasesURL + "/latest")
+// latestTag follows the /latest redirects to the tag page instead of asking the API, which
+// needs no token and counts against no rate limit. A moved repository adds one redirect more.
+func latestTag(url string) (string, error) {
+	client := &http.Client{Timeout: 30 * time.Second}
+	resp, err := client.Head(url)
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
-	loc := resp.Header.Get("Location")
-	if loc == "" {
-		return "", fmt.Errorf("%s answered %s", releasesURL+"/latest", resp.Status)
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("%s answered %s", url, resp.Status)
 	}
-	tag := path.Base(strings.TrimSuffix(loc, "/"))
+	tag := path.Base(resp.Request.URL.Path)
 	if !strings.HasPrefix(tag, "v") {
-		return "", fmt.Errorf("no tag in %s", loc)
+		return "", fmt.Errorf("no tag in %s", resp.Request.URL)
 	}
 	return tag, nil
 }
